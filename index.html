@@ -372,6 +372,58 @@
 
     .btn-wa { background: #16a34a; color: #fff; }
     .btn-email { background: #2563eb; color: #fff; }
+    .inv-tab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .inv-tab-btn {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: var(--font);
+    }
+    .inv-tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .report-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .report-box {
+      background: #f0fdfa;
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+    }
+    .report-box .r-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
+    .report-box .r-val { font-size: 13px; color: var(--primary); font-weight: 800; margin-top: 1px; }
+    .report-box .r-sub { font-size: 9.5px; color: var(--accent); margin-top: 1px; }
+    .ledger-row {
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .ledger-row:hover { background: #f0f9ff; border-color: #93c5fd; }
 
     .group-table tr.outlier {
       background: #fef3c7 !important;
@@ -1159,7 +1211,7 @@
         </div>
         <div class="brand-text">
           <h1 id="headerCompany">वॉइस बिल कैलकुलेटर</h1>
-          <p id="headerSub">हिंदी • বাংলা • English | 10-आइटम कॉलम • A4 बिल</p>
+          <p id="headerSub">v5 • हिंदी • বাংলা • English | 10-आइटम • A4 बिल</p>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -1305,8 +1357,9 @@
       <!-- Grouped 10-item Columns -->
       <div class="card">
         <div class="toolbar-row">
-          <div style="font-size:14px;font-weight:700;color:var(--primary);">
+          <div style="font-size:14px;font-weight:700;color:var(--primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span data-i18n="itemListTitle">आइटम सूची (हर 10 का सब-टोटल)</span>
+            <span id="entryBillNoChip" style="font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:2px 7px;border-radius:999px;">BILL-001</span>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn btn-soft btn-sm" id="demoBtn" title="टेस्ट करने के लिए 25 नमूना आइटम डालें" data-i18n="demo25">25 डेमो</button>
@@ -1375,7 +1428,9 @@
           </select>
           <span id="pageCountChip" style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);padding:4px 9px;border-radius:999px;border:1px solid var(--accent-border);">कुल पेज: 1</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span id="toolbarBillNoChip" style="font-size:11.5px;font-weight:700;color:var(--primary);background:#e2e8f0;padding:4px 8px;border-radius:7px;">BILL-001</span>
+          <button type="button" class="btn btn-warning btn-sm" id="printNewBillBtn" data-i18n="newBillBtn">+ नया बिल</button>
           <button type="button" class="btn btn-wa btn-sm" id="whatsappShareBtn" data-i18n="waBtn">WhatsApp शेयर</button>
           <button type="button" class="btn btn-email btn-sm" id="emailShareBtn" data-i18n="emailBtn">ईमेल शेयर</button>
           <button type="button" class="btn btn-primary btn-sm" id="printPdfBtn" data-i18n="pdfBtn">PDF सेव / प्रिंट (A4)</button>
@@ -1476,9 +1531,21 @@
             <input type="text" id="compGst" placeholder="उदा: GSTIN: 19XXXXX">
           </div>
         </div>
-        <div class="field" style="margin-top:10px;">
-          <label for="compTitle" data-i18n="lblCompTitle">बिल शीर्षक (Bill Title)</label>
-          <input type="text" id="compTitle" placeholder="उदा: माप / कैलकुलेशन बिल">
+        <div class="form-grid two" style="margin-top:10px;">
+          <div class="field">
+            <label for="compTitle" data-i18n="lblCompTitle">बिल शीर्षक (Bill Title)</label>
+            <input type="text" id="compTitle" placeholder="उदा: माप / कैलकुलेशन बिल">
+          </div>
+          <div class="field">
+            <label for="compUpi" data-i18n="lblCompUpi">UPI ID (पेमेंट QR के लिए)</label>
+            <input type="text" id="compUpi" placeholder="उदा: name@upi">
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label class="toggle-label" style="font-size:12.5px;color:var(--primary);font-weight:600;">
+            <input type="checkbox" id="chkShowUpiQr" checked>
+            <span data-i18n="showUpiQr">A4 बिल पर UPI पेमेंट QR कोड दिखाएँ</span>
+          </label>
         </div>
       </div>
 
@@ -1537,6 +1604,36 @@
 
       <div class="card">
         <div class="card-title">
+          <span data-i18n="invPrefTitle">बिलिंग नंबर सेटिंग (Auto Invoice Number)</span>
+          <span id="invPreviewChip" style="font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-bg);border:1px solid var(--accent-border);padding:3px 8px;border-radius:999px;">BILL-001</span>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1.2fr 1fr 0.8fr;">
+          <div class="field">
+            <label for="invPrefix" data-i18n="lblInvPrefix">प्रिफ़िक्स (Prefix)</label>
+            <input type="text" id="invPrefix" placeholder="BILL-">
+          </div>
+          <div class="field">
+            <label for="invNextNum" data-i18n="lblInvNext">अगला नंबर</label>
+            <input type="number" min="1" step="1" id="invNextNum" placeholder="1">
+          </div>
+          <div class="field">
+            <label for="invPad" data-i18n="lblInvPad">अंक (Digits)</label>
+            <select id="invPad">
+              <option value="1">1 (1, 2)</option>
+              <option value="2">2 (01, 02)</option>
+              <option value="3" selected>3 (001)</option>
+              <option value="4">4 (0001)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;">
+          <button type="button" class="btn btn-accent btn-sm" id="applyInvPrefBtn" data-i18n="applyInvBtn">चालू बिल पर लागू करें</button>
+          <span style="font-size:11.5px;color:var(--muted);" data-i18n="invPrefHint">हर नए बिल पर नंबर अपने-आप +1 बढ़ जाएगा</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
           <span data-i18n="historyTitle">सहेजे गए बिल (Saved History)</span>
           <span id="historyCount" style="font-size:12px;color:var(--muted);">0</span>
         </div>
@@ -1580,6 +1677,21 @@
       </svg>
       <span data-i18n="navA4">A4 बिल / PDF</span>
     </button>
+    <button type="button" class="nav-btn" id="navNewBillBtn" style="color:var(--accent);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <line x1="12" y1="8" x2="12" y2="16"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+      </svg>
+      <span data-i18n="navNew">+ नया बिल</span>
+    </button>
+    <button type="button" class="nav-btn" id="navInvoicesBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span data-i18n="navInvoices">पुराने बिल</span>
+    </button>
     <button type="button" class="nav-btn" data-tab="settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
@@ -1601,6 +1713,27 @@
         <button type="button" class="btn btn-danger btn-sm" id="deleteItemBtn" style="margin-right:auto;" data-i18n="delBtn">हटाएँ</button>
         <button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn" data-i18n="cancelBtn">रद्द</button>
         <button type="button" class="btn btn-primary btn-sm" id="saveEditBtn" data-i18n="updateBtn">अपडेट करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Previous Invoices Quick Open Modal -->
+  <div class="modal-backdrop" id="invoicesModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:440px;max-height:82vh;display:flex;flex-direction:column;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;" data-i18n="prevInvTitle">पुराने बिल (Invoices)</h3>
+        <button type="button" class="btn btn-outline btn-sm" id="closeInvoicesModalBtn">✕</button>
+      </div>
+      <div class="report-strip" id="salesReportStrip"></div>
+      <div class="inv-tab-row">
+        <button type="button" class="inv-tab-btn active" id="invTabAllBtn" data-i18n="tabAllBills">सभी बिल</button>
+        <button type="button" class="inv-tab-btn" id="invTabLedgerBtn" data-i18n="tabPartyLedger">पार्टी खाता (Ledger)</button>
+      </div>
+      <input type="text" id="invoiceSearchInput" class="manual-input" style="font-size:13.5px;padding:8px 10px;margin-bottom:10px;" placeholder="बिल क्र. या पार्टी नाम से खोजें...">
+      <div id="invoicesModalList" style="overflow-y:auto;flex:1;min-height:120px;"></div>
+      <div class="modal-actions" style="margin-top:10px;">
+        <button type="button" class="btn btn-warning btn-sm" id="modalNewBillBtn" data-i18n="newBillBtn">+ नया बिल</button>
+        <button type="button" class="btn btn-outline btn-sm" id="closeInvoicesModalBtn2" data-i18n="cancelBtn">बंद</button>
       </div>
     </div>
   </div>
@@ -1657,6 +1790,7 @@
             bill: state.bill,
             stamp: state.stamp,
             signature: state.signature,
+            invoiceConfig: state.invoiceConfig,
             history: state.history
           }));
         } catch (e) {}
@@ -1666,7 +1800,7 @@
       const I18N = {
         hi: {
           appTitle: 'वॉइस बिल कैलकुलेटर',
-          appSub: 'हिंदी • বাংলা • English | 10-आइटम कॉलम • A4 बिल',
+          appSub: 'v5 • हिंदी • বাংলা • English | 10-आइटम • A4 बिल',
           a4Btn: 'A4 बिल',
           totalItems: 'कुल आइटम',
           grandTotal: 'महायोग (Total)',
@@ -1681,7 +1815,7 @@
           addBtn: 'जोड़ें',
           autoAddLabel: '⚡ ऑटो-ऐड (Gboard माइक के लिए)',
           undoBtn: 'अंतिम हटाएँ (Undo)',
-          saveNewBtn: 'सहेजें और नया',
+          saveNewBtn: 'सहेजें और नया', newBillBtn: '+ नया बिल',
           itemListTitle: 'आइटम सूची (हर 10 का सब-टोटल)',
           demo25: '25 डेमो',
           demo500: '500 डेमो',
@@ -1705,7 +1839,7 @@
           backupExport: 'बैकअप डाउनलोड (.json)',
           navCalc: 'कैलकुलेटर',
           navA4: 'A4 बिल / PDF',
-          navSettings: 'कंपनी / स्टैंप',
+          navNew: '+ नया बिल', navInvoices: 'पुराने बिल', navSettings: 'सेटिंग्स', invPrefTitle: 'बिलिंग नंबर सेटिंग (Auto Invoice)', lblInvPrefix: 'प्रिफ़िक्स (Prefix)', lblInvNext: 'अगला नंबर', lblInvPad: 'अंक (Digits)', applyInvBtn: 'चालू बिल पर लागू करें', invPrefHint: 'हर नए बिल पर नंबर अपने-आप +1 बढ़ जाएगा', prevInvTitle: 'पुराने बिल व रिपोर्ट', lblCompUpi: 'UPI ID (पेमेंट QR के लिए)', showUpiQr: 'A4 बिल पर UPI पेमेंट QR कोड दिखाएँ', tabAllBills: 'सभी बिल', tabPartyLedger: 'पार्टी खाता (Ledger)', repToday: 'आज', repMonth: 'इस महीने', repTotalDue: 'कुल बकाया', repBills: 'बिल',
           delBtn: 'हटाएँ',
           cancelBtn: 'रद्द',
           updateBtn: 'अपडेट करें',
@@ -1728,11 +1862,11 @@
           saveSig: 'हस्ताक्षर सेव करें', clearPad: 'पैड साफ करें', uploadImg: 'फोटो से अपलोड',
           backupDesc: 'फोन बदलने या डेटा सुरक्षित रखने के लिए सभी पुराने बिल, कंपनी विवरण, स्टैंप और हस्ताक्षर का बैकअप सेव रखें।',
           backupImport: 'बैकअप रिस्टोर करें (.json)', editTitle: 'आइटम संपादित करें', editLbl: 'नया मान (जैसे: 12.25 या 12 1)', confirmTitle: 'पुष्टि करें',
-          noStamp: 'कोई स्टैंप अपलोड नहीं किया गया', noSig: 'सेव किया हुआ हस्ताक्षर यहाँ दिखेगा'
+          noStamp: 'कोई स्टैंप अपलोड नहीं किया गया', noSig: 'सेव किया हुआ हस्ताक्षर यहाँ दिखेगा', srShort: 'क्र.', itemsWord: 'आइटम', totalWord: 'कुल', dueWord: 'बाकी', paidWord: 'चुकता', doneWord: 'पूरा', readingWord: 'पढ़ रहा हूँ', clearConfirmMsg: 'क्या आप सभी {n} आइटम हटाना चाहते हैं?', searchPh: 'बिल क्र. या पार्टी नाम से खोजें...', phParty: 'उदा: रमेश ट्रेडर्स', phNotes: 'उदा: माल की जांच कर प्राप्त किया गया', phCompName: 'उदा: श्री गणेश एंटरप्राइजेज', phCompAddr: 'उदा: मेन रोड, कोलकाता', phCompTitle: 'उदा: माप / कैलकुलेशन बिल'
         },
         bn: {
           appTitle: 'ভয়েস বিল ক্যালকুলেটর',
-          appSub: 'हिंदी • বাংলা • English | ১০-আইটেম কলাম • A4 বিল',
+          appSub: 'v5 • हिंदी • বাংলা • English | ১০-আইটেম • A4 বিল',
           a4Btn: 'A4 বিল',
           totalItems: 'মোট আইটেম',
           grandTotal: 'গ্র্যান্ড টোটাল',
@@ -1747,7 +1881,7 @@
           addBtn: 'যোগ করুন',
           autoAddLabel: '⚡ অটো-অ্যাড (Gboard মাইকের জন্য)',
           undoBtn: 'শেষটি মুছুন (Undo)',
-          saveNewBtn: 'সেভ ও নতুন',
+          saveNewBtn: 'সেভ ও নতুন', newBillBtn: '+ নতুন বিল',
           itemListTitle: 'আইটেম তালিকা (প্রতি ১০টির সাব-টোটাল)',
           demo25: '২৫ ডেমো',
           demo500: '৫০০ ডেমো',
@@ -1771,7 +1905,7 @@
           backupExport: 'ব্যাকআপ ডাউনলোড (.json)',
           navCalc: 'ক্যালকুলেটর',
           navA4: 'A4 বিল / PDF',
-          navSettings: 'কোম্পানি / স্ট্যাম্প',
+          navNew: '+ নতুন বিল', navInvoices: 'পুরোনো বিল', navSettings: 'সেটিংস', invPrefTitle: 'বিলিং নম্বর সেটিং (Auto Invoice)', lblInvPrefix: 'প্রিফিক্স (Prefix)', lblInvNext: 'পরের নম্বর', lblInvPad: 'অঙ্ক (Digits)', applyInvBtn: 'বর্তমান বিলে প্রয়োগ করুন', invPrefHint: 'প্রতি নতুন বিলে নম্বর নিজে থেকে +1 বাড়বে', prevInvTitle: 'পুরোনো বিল ও রিপোর্ট', lblCompUpi: 'UPI ID (পেমেন্ট QR-এর জন্য)', showUpiQr: 'A4 বিলে UPI পেমেন্ট QR দেখান', tabAllBills: 'সকল বিল', tabPartyLedger: 'পার্টি খাতা (Ledger)', repToday: 'আজ', repMonth: 'এই মাসে', repTotalDue: 'মোট বাকি', repBills: 'বিল',
           delBtn: 'মুছুন',
           cancelBtn: 'বাতিল',
           updateBtn: 'আপডেট করুন',
@@ -1794,11 +1928,11 @@
           saveSig: 'স্বাক্ষর সেভ করুন', clearPad: 'প্যাড মুছুন', uploadImg: 'ছবি আপলোড',
           backupDesc: 'ফোন পরিবর্তন বা ডেটা সুরক্ষিত রাখতে সকল পুরোনো বিল, কোম্পানির তথ্য, স্ট্যাম্প ও স্বাক্ষর ব্যাকআপ রাখুন।',
           backupImport: 'ব্যাকআপ রিস্টোর (.json)', editTitle: 'আইটেম সম্পাদনা', editLbl: 'নতুন মান (যেমন: 12.25 বা 12 1)', confirmTitle: 'নিশ্চিত করুন',
-          noStamp: 'কোনো স্ট্যাম্প আপলোড করা হয়নি', noSig: 'সেভ করা স্বাক্ষর এখানে দেখাবে'
+          noStamp: 'কোনো স্ট্যাম্প আপলোড করা হয়নি', noSig: 'সেভ করা স্বাক্ষর এখানে দেখাবে', srShort: 'ক্র.', itemsWord: 'আইটেম', totalWord: 'মোট', dueWord: 'বাকি', paidWord: 'পরিশোধিত', doneWord: 'সম্পন্ন', readingWord: 'পড়ছি', clearConfirmMsg: 'আপনি কি সকল {n} আইটেম মুছতে চান?', searchPh: 'বিল নং বা পার্টির নাম খুঁজুন...', phParty: 'যেমন: রমেশ ট্রেডার্স', phNotes: 'যেমন: মাল বুঝে পেলাম', phCompName: 'যেমন: শ্রী গণেশ এন্টারপ্রাইজ', phCompAddr: 'যেমন: মেইন রোড, কলকাতা', phCompTitle: 'যেমন: পরিমাপ / হিসাব বিল'
         },
         en: {
           appTitle: 'Voice Bill Calculator',
-          appSub: 'Hindi • Bengali • English | 10-Item Columns • A4 Bill',
+          appSub: 'v5 • Hindi • Bengali • English | 10-Item • A4 Bill',
           a4Btn: 'A4 Bill',
           totalItems: 'Total Items',
           grandTotal: 'Grand Total',
@@ -1813,7 +1947,7 @@
           addBtn: 'Add',
           autoAddLabel: '⚡ Auto-Add (for Gboard Mic)',
           undoBtn: 'Undo Last',
-          saveNewBtn: 'Save & New',
+          saveNewBtn: 'Save & New', newBillBtn: '+ New Bill',
           itemListTitle: 'Item List (Sub Total every 10)',
           demo25: '25 Demo',
           demo500: '500 Demo',
@@ -1837,7 +1971,7 @@
           backupExport: 'Download Backup (.json)',
           navCalc: 'Calculator',
           navA4: 'A4 Bill / PDF',
-          navSettings: 'Company / Stamp',
+          navNew: '+ New Bill', navInvoices: 'Invoices', navSettings: 'Settings', invPrefTitle: 'Invoice Number Settings (Auto)', lblInvPrefix: 'Prefix', lblInvNext: 'Next Number', lblInvPad: 'Digits', applyInvBtn: 'Apply to Current Bill', invPrefHint: 'Auto-increments by +1 on every new bill', prevInvTitle: 'Invoices & Report', lblCompUpi: 'UPI ID (for Payment QR)', showUpiQr: 'Show UPI Payment QR on A4 Bill', tabAllBills: 'All Bills', tabPartyLedger: 'Party Ledger', repToday: 'Today', repMonth: 'This Month', repTotalDue: 'Total Due', repBills: 'Bills',
           delBtn: 'Delete',
           cancelBtn: 'Cancel',
           updateBtn: 'Update',
@@ -1860,7 +1994,7 @@
           saveSig: 'Save Signature', clearPad: 'Clear Pad', uploadImg: 'Upload Image',
           backupDesc: 'Save a full backup of all bills, company details, stamp, and signature so your data stays safe.',
           backupImport: 'Restore Backup (.json)', editTitle: 'Edit Item', editLbl: 'New value (e.g. 12.25 or 12 1)', confirmTitle: 'Confirm',
-          noStamp: 'No stamp uploaded', noSig: 'Saved signature will appear here'
+          noStamp: 'No stamp uploaded', noSig: 'Saved signature will appear here', srShort: 'No.', itemsWord: 'items', totalWord: 'Total', dueWord: 'Due', paidWord: 'Paid', doneWord: 'Done', readingWord: 'Reading', clearConfirmMsg: 'Delete all {n} items?', searchPh: 'Search by bill no. or party name...', phParty: 'e.g. Ramesh Traders', phNotes: 'e.g. Received in good condition', phCompName: 'e.g. Shree Ganesh Enterprises', phCompAddr: 'e.g. Main Road, Kolkata', phCompTitle: 'e.g. Measurement / Calculation Bill'
         }
       };
 
@@ -1878,8 +2012,29 @@
           const k = el.getAttribute('data-i18n');
           if (dict[k]) el.textContent = dict[k];
         });
-        const mi = document.getElementById('manualInput');
-        if (mi) mi.placeholder = dict.manualPlaceholder;
+        const ex = state.uiLang === 'en' ? 'e.g. ' : state.uiLang === 'bn' ? 'যেমন: ' : 'उदा: ';
+        const phMap = {
+          manualInput: dict.manualPlaceholder,
+          invoiceSearchInput: dict.searchPh,
+          billParty: dict.phParty,
+          billPhone: ex + '9876543210',
+          billEmail: ex + 'party@example.com',
+          billNo: ex + 'BILL-001',
+          billRate: ex + '120',
+          billDiscount: ex + '0',
+          billPaid: ex + '500',
+          billNotes: dict.phNotes,
+          compName: dict.phCompName,
+          compPhone: ex + '+91 98765 43210',
+          compAddress: dict.phCompAddr,
+          compGst: ex + 'GSTIN: 19XXXXX',
+          compTitle: dict.phCompTitle,
+          compUpi: ex + 'name@upi'
+        };
+        Object.keys(phMap).forEach(id => {
+          const el = document.getElementById(id);
+          if (el && phMap[id]) el.placeholder = phMap[id];
+        });
         const trEl = document.getElementById('transcriptText');
         if (trEl && !trEl.classList.contains('has-val')) trEl.textContent = dict.transcriptPlaceholder;
         const hs = document.getElementById('headerSub');
@@ -1938,7 +2093,9 @@
           email: '',
           address: '',
           gst: '',
-          title: 'माप / कैलकुलेशन बिल'
+          title: 'माप / कैलकुलेशन बिल',
+          upi: '',
+          showUpiQr: true
         }, (saved && saved.company) || {}),
         bill: Object.assign({
           party: '',
@@ -1962,6 +2119,11 @@
           dataUrl: '',
           show: true
         }, (saved && saved.signature) || {}),
+        invoiceConfig: Object.assign({
+          prefix: 'BILL-',
+          nextNum: 1,
+          pad: 3
+        }, (saved && saved.invoiceConfig) || {}),
         history: (saved && Array.isArray(saved.history)) ? saved.history : []
       };
 
@@ -2501,10 +2663,18 @@
       ----------------------------------------- */
       function renderHeader() {
         const { count, total, avg } = computeStats();
-        document.getElementById('headerCompany').textContent = state.company.name || tr('appTitle');
+        const DEFAULT_COMP_NAMES = new Set(['', 'आपकी कंपनी का नाम', 'Your Company Name', 'আপনার কোম্পানির নাম']);
+        document.getElementById('headerCompany').textContent = DEFAULT_COMP_NAMES.has((state.company.name || '').trim())
+          ? (state.uiLang === 'en' ? 'Your Company Name' : state.uiLang === 'bn' ? 'আপনার কোম্পানির নাম' : 'आपकी कंपनी का नाम')
+          : state.company.name;
         document.getElementById('hdrCount').textContent = count;
         document.getElementById('hdrTotal').textContent = fmt(total);
         document.getElementById('hdrAvg').textContent = fmt(avg);
+        const bNo = state.bill.billNo || 'BILL-001';
+        const c1 = document.getElementById('entryBillNoChip');
+        const c2 = document.getElementById('toolbarBillNoChip');
+        if (c1) c1.textContent = bNo;
+        if (c2) c2.textContent = bNo;
       }
 
       let recheckActiveIdx = -1;
@@ -2590,7 +2760,7 @@
           }
           html += `
             <div class="group-box">
-              <div class="group-head">क्र. ${start + 1} – ${end}</div>
+              <div class="group-head">${tr("srShort")} ${start + 1} – ${end}</div>
               <table class="group-table"><tbody>${rowsHtml}</tbody></table>
               <div class="group-sub">
                 <span>${tr('subTotal')}</span>
@@ -2619,7 +2789,7 @@
         editingIdx = idx;
         document.getElementById('editModalTitle').textContent = entry.raw && entry.raw !== 'demo'
           ? `आइटम #${idx + 1} (${entry.raw})`
-          : `आइटम #${idx + 1} संपादित करें`;
+          : `${tr("editTitle")} #${idx + 1}`;
         document.getElementById('editItemInput').value = fmt(entry.val);
         document.getElementById('editModal').classList.add('open');
         setTimeout(() => document.getElementById('editItemInput').focus(), 60);
@@ -2638,19 +2808,19 @@
           page: 'पेज', of: 'में से', party: 'पार्टी / ग्राहक', billNo: 'बिल क्र.', date: 'तारीख',
           srRange: 'क्र.', subTotal: 'उप-योग', totalItems: 'कुल आइटम', grandTotal: 'महायोग (Grand Total)',
           average: 'औसत (Average)', notes: 'टिप्पणी', sig: 'हस्ताक्षर', stamp: 'कंपनी मुहर / स्टैंप',
-          generatedBy: 'वॉइस बिल कैलकुलेटर द्वारा निर्मित', emptyBill: 'कोई आइटम नहीं जोड़ा गया है।'
+          generatedBy: 'वॉइस बिल कैलकुलेटर द्वारा निर्मित', emptyBill: 'कोई आइटम नहीं जोड़ा गया है।', rateLbl: 'दर (Rate)', grossLbl: 'राशि (Total × Rate)', discLbl: 'छूट (Discount)', payableLbl: 'कुल देय राशि', paidLbl: 'प्राप्त राशि (Paid)', dueLbl: 'बाकी बकाया (Due)', paidBadge: 'चुकता', partialBadge: 'आंशिक', dueBadge: 'बाकी'
         },
         bn: {
           page: 'পৃষ্ঠা', of: '/', party: 'গ্রাহক / পার্টি', billNo: 'বিল নং', date: 'তারিখ',
           srRange: 'ক্র.', subTotal: 'সাব-টোটাল', totalItems: 'মোট আইটেম', grandTotal: 'গ্র্যান্ড টোটাল',
           average: 'গড় (Average)', notes: 'মন্তব্য', sig: 'স্বাক্ষর', stamp: 'কোম্পানি স্ট্যাম্প',
-          generatedBy: 'ভয়েস বিল ক্যালকুলেটর দ্বারা তৈরি', emptyBill: 'কোনো আইটেম যোগ করা হয়নি।'
+          generatedBy: 'ভয়েস বিল ক্যালকুলেটর দ্বারা তৈরি', emptyBill: 'কোনো আইটেম যোগ করা হয়নি।', rateLbl: 'দর (Rate)', grossLbl: 'মোট (Total × Rate)', discLbl: 'ছাড় (Discount)', payableLbl: 'মোট প্রদেয়', paidLbl: 'জমা (Paid)', dueLbl: 'বাকি (Due)', paidBadge: 'পরিশোধিত', partialBadge: 'আংশিক', dueBadge: 'বাকি'
         },
         en: {
           page: 'Page', of: 'of', party: 'Party / Customer', billNo: 'Bill No.', date: 'Date',
           srRange: 'No.', subTotal: 'Sub Total', totalItems: 'Total Items', grandTotal: 'Grand Total',
           average: 'Average', notes: 'Notes', sig: 'Authorized Signature', stamp: 'Company Stamp',
-          generatedBy: 'Generated by Voice Bill Calculator', emptyBill: 'No items entered yet.'
+          generatedBy: 'Generated by Voice Bill Calculator', emptyBill: 'No items entered yet.', rateLbl: 'Rate', grossLbl: 'Gross (Total × Rate)', discLbl: 'Discount', payableLbl: 'Net Payable', paidLbl: 'Paid', dueLbl: 'Balance Due', paidBadge: 'Paid', partialBadge: 'Partial', dueBadge: 'Due'
         }
       };
 
@@ -2664,7 +2834,7 @@
         const totalGroups = Math.max(1, Math.ceil(count / 10));
         const totalPages = Math.max(1, Math.ceil(totalGroups / groupsPerPage));
 
-        document.getElementById('pageCountChip').textContent = `${L.page}: ${totalPages} (${count} आइटम)`;
+        document.getElementById('pageCountChip').textContent = `${L.page}: ${totalPages} (${count} ${tr("itemsWord")})`;
 
         let pagesHtml = '';
         for (let p = 0; p < totalPages; p++) {
@@ -2755,22 +2925,22 @@
                   </div>
                   ${stats.rate > 0 ? (() => {
                     const statusLabel = stats.payStatus === 'paid'
-                      ? '<span class="pay-badge pay-paid">चुकता (Paid)</span>'
+                      ? `<span class="pay-badge pay-paid">${L.paidBadge}</span>`
                       : stats.payStatus === 'partial'
-                        ? '<span class="pay-badge pay-partial">आंशिक (Partial)</span>'
-                        : '<span class="pay-badge pay-due">बाकी (Due)</span>';
+                        ? `<span class="pay-badge pay-partial">${L.partialBadge}</span>`
+                        : `<span class="pay-badge pay-due">${L.dueBadge}</span>`;
                     return `
                     <div class="bill-amount-box">
                       <div>
-                        <div class="ba-row"><span>दर (Rate):</span><strong>₹${fmt(stats.rate)}</strong></div>
-                        <div class="ba-row"><span>राशि (Total × Rate):</span><strong>₹${fmt(stats.grossAmt)}</strong></div>
-                        ${stats.discount > 0 ? `<div class="ba-row"><span>छूट (Discount):</span><strong>−₹${fmt(stats.discount)}</strong></div>` : ''}
+                        <div class="ba-row"><span>${L.rateLbl}:</span><strong>₹${fmt(stats.rate)}</strong></div>
+                        <div class="ba-row"><span>${L.grossLbl}:</span><strong>₹${fmt(stats.grossAmt)}</strong></div>
+                        ${stats.discount > 0 ? `<div class="ba-row"><span>${L.discLbl}:</span><strong>−₹${fmt(stats.discount)}</strong></div>` : ''}
                         ${stats.gstPct > 0 ? `<div class="ba-row"><span>GST (${stats.gstPct}%):</span><strong>+₹${fmt(stats.gstAmt)}</strong></div>` : ''}
                       </div>
                       <div>
-                        <div class="ba-row total"><span>कुल देय राशि:</span><span>₹${fmt(stats.payable)}</span></div>
-                        <div class="ba-row"><span>प्राप्त राशि (Paid):</span><strong>₹${fmt(stats.paid)}</strong></div>
-                        <div class="ba-row"><span>बाकी बकाया (Due): ${statusLabel}</span><strong>₹${fmt(stats.due)}</strong></div>
+                        <div class="ba-row total"><span>${L.payableLbl}:</span><span>₹${fmt(stats.payable)}</span></div>
+                        <div class="ba-row"><span>${L.paidLbl}:</span><strong>₹${fmt(stats.paid)}</strong></div>
+                        <div class="ba-row"><span>${L.dueLbl}: ${statusLabel}</span><strong>₹${fmt(stats.due)}</strong></div>
                       </div>
                     </div>`;
                   })() : ''}
@@ -2780,8 +2950,16 @@
 
               <div>
                 <div class="bill-footer">
-                  <div class="bill-foot-col left">
+                  <div class="bill-foot-col left" style="display:flex;align-items:flex-end;gap:10px;">
                     <div><strong>${L.date}:</strong> ${formatDisplayDate(state.bill.date)}</div>
+                    ${(isLast && state.company.showUpiQr !== false && state.company.upi) ? (() => {
+                      const upiPa = encodeURIComponent(state.company.upi.trim());
+                      const upiPn = encodeURIComponent(state.company.name || 'Merchant');
+                      const upiAm = stats.rate > 0 && stats.due > 0 ? `&am=${stats.due.toFixed(2)}` : '';
+                      const upiStr = `upi://pay?pa=${upiPa}&pn=${upiPn}${upiAm}&cu=INR`;
+                      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=${encodeURIComponent(upiStr)}`;
+                      return `<div style="text-align:center;line-height:1.1;"><img src="${qrUrl}" alt="UPI QR" style="width:58px;height:58px;border:1px solid #cbd5e1;padding:2px;background:#fff;border-radius:4px;" onerror="this.parentElement.style.display='none'"><div style="font-size:8.5px;color:#1e3a5f;font-weight:700;">Scan to Pay</div></div>`;
+                    })() : ''}
                   </div>
                   <div class="bill-foot-col">
                     <div class="stamp-wrap">${stampHtml}</div>
@@ -2821,6 +2999,8 @@
         document.getElementById('compAddress').value = state.company.address || '';
         document.getElementById('compGst').value = state.company.gst || '';
         document.getElementById('compTitle').value = state.company.title || '';
+        document.getElementById('compUpi').value = state.company.upi || '';
+        document.getElementById('chkShowUpiQr').checked = state.company.showUpiQr !== false;
 
         document.getElementById('chkShowStamp').checked = state.stamp.show;
         document.getElementById('stampSize').value = state.stamp.size;
@@ -2846,6 +3026,10 @@
           b.classList.toggle('active', b.getAttribute('data-lang') === state.lang);
         });
 
+        document.getElementById('invPrefix').value = state.invoiceConfig.prefix;
+        document.getElementById('invNextNum').value = state.invoiceConfig.nextNum;
+        document.getElementById('invPad').value = String(state.invoiceConfig.pad || 3);
+        syncInvPreview();
         renderMediaPreviews();
         renderHistory();
       }
@@ -2876,8 +3060,8 @@
         list.innerHTML = state.history.map((h, i) => `
           <div class="history-item">
             <div style="min-width:0;">
-              <div class="history-title">${escapeHtml(h.party || h.billNo || 'बिल')}</div>
-              <div class="history-meta">${formatDisplayDate(h.date)} • ${h.count} आइटम • कुल: <strong>${fmt(h.total)}</strong></div>
+              <div class="history-title">${escapeHtml(h.billNo || 'BILL')} ${h.party ? '— ' + escapeHtml(h.party) : ''}</div>
+              <div class="history-meta">${formatDisplayDate(h.date)} • ${h.count} ${tr("itemsWord")} • ${tr("totalWord")}: <strong>${fmt(h.total)}</strong></div>
             </div>
             <div style="display:flex;gap:5px;flex-shrink:0;">
               <button type="button" class="btn btn-soft btn-sm" data-load-hist="${i}">${tr('openBtn')}</button>
@@ -2893,6 +3077,7 @@
             state.entries = item.entries.map(e => ({ ...e }));
             state.bill.party = item.party || '';
             state.bill.phone = item.phone || '';
+            state.bill.email = item.email || '';
             state.bill.billNo = item.billNo || '';
             state.bill.date = item.date || todayISO();
             state.bill.notes = item.notes || '';
@@ -3010,20 +3195,36 @@
           recognition.lang = state.lang;
           recognition.continuous = true;
           recognition.interimResults = true;
-          recognition.maxAlternatives = 1;
+          recognition.maxAlternatives = 3;
+
+          let lastInterim = '';
+          let gotFinalThisCycle = false;
 
           recognition.onresult = (event) => {
             let interim = '';
             for (let i = event.resultIndex; i < event.results.length; i++) {
               const res = event.results[i];
-              const txt = res[0].transcript;
               if (res.isFinal) {
-                handleSpokenResult(txt);
+                gotFinalThisCycle = true;
+                lastInterim = '';
+                // Pick the first alternative that parses into a valid number (or fallback to alt 0)
+                let chosen = res[0].transcript;
+                for (let a = 0; a < res.length; a++) {
+                  const cand = res[a].transcript;
+                  const low = cand.trim().toLowerCase();
+                  if (UNDO_WORDS.some(w => low === w) || parseInputValues(cand).length > 0) {
+                    chosen = cand;
+                    break;
+                  }
+                }
+                handleSpokenResult(chosen);
               } else {
-                interim += txt;
+                interim += res[0].transcript;
               }
             }
             if (interim) {
+              lastInterim = interim.trim();
+              gotFinalThisCycle = false;
               const tEl = document.getElementById('transcriptText');
               tEl.textContent = interim;
               tEl.classList.add('has-val');
@@ -3039,12 +3240,20 @@
           };
 
           recognition.onend = () => {
+            // Rescue any spoken interim number that Android cut off before marking final!
+            if (!gotFinalThisCycle && lastInterim) {
+              const rescue = lastInterim;
+              lastInterim = '';
+              if (parseInputValues(rescue).length > 0) {
+                handleSpokenResult(rescue);
+              }
+            }
             if (isListening && state.autoRestart) {
               setTimeout(() => {
                 if (isListening) {
                   try { recognition.start(); } catch (e) {}
                 }
-              }, 220);
+              }, 80);
             } else {
               isListening = false;
               updateMicUI();
@@ -3170,7 +3379,7 @@
       /* -----------------------------------------
          Event Wiring
       ----------------------------------------- */
-      document.querySelectorAll('.nav-btn').forEach(btn => {
+      document.querySelectorAll('.nav-btn[data-tab]').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
       });
       document.getElementById('quickPrintBtn').addEventListener('click', () => switchTab('print'));
@@ -3265,7 +3474,7 @@
             : state.lang === 'en-IN'
               ? `Done. Total ${s.count} items. Grand total ${fmt(s.total)}. Average ${fmt(s.avg)}.`
               : `रीचेक पूरा हुआ। कुल ${s.count} आइटम, महायोग ${fmt(s.total)}, औसत ${fmt(s.avg)}`;
-          if (status) status.textContent = `पूरा: ${fmt(s.total)}`;
+          if (status) status.textContent = `${tr("doneWord")}: ${fmt(s.total)}`;
           const u = new SpeechSynthesisUtterance(finalMsg);
           u.lang = state.lang || 'hi-IN';
           u.rate = rate;
@@ -3293,7 +3502,7 @@
               ? `. Sub total ${fmt(sub)}`
               : `. सब टोटल ${fmt(sub)}`;
         }
-        if (status) status.textContent = `पढ़ रहा हूँ: #${recheckIdx + 1} / ${totalItems} (${numText})`;
+        if (status) status.textContent = `${tr("readingWord")}: #${recheckIdx + 1} / ${totalItems} (${numText})`;
 
         const u = new SpeechSynthesisUtterance(phrase);
         u.lang = state.lang || 'hi-IN';
@@ -3476,17 +3685,40 @@
 
       document.getElementById('undoBtn').addEventListener('click', undoLast);
 
-      document.getElementById('saveAndNewBtn').addEventListener('click', () => {
+      function formatInvoiceNo(prefix, num, pad) {
+        const p = String(prefix == null ? 'BILL-' : prefix);
+        const n = Math.max(1, parseInt(num, 10) || 1);
+        const w = Math.max(1, parseInt(pad, 10) || 3);
+        return p + String(n).padStart(w, '0');
+      }
+
+      function syncInvPreview() {
+        const chip = document.getElementById('invPreviewChip');
+        if (!chip) return;
+        const p = document.getElementById('invPrefix').value;
+        const n = document.getElementById('invNextNum').value;
+        const pad = document.getElementById('invPad').value;
+        chip.textContent = formatInvoiceNo(p, n, pad);
+      }
+
+      function nextBillNumber(cur) {
+        // Advance configured counter and return formatted number
+        state.invoiceConfig.nextNum = Math.max(1, (parseInt(state.invoiceConfig.nextNum, 10) || 1) + 1);
+        return formatInvoiceNo(state.invoiceConfig.prefix, state.invoiceConfig.nextNum, state.invoiceConfig.pad);
+      }
+
+      function saveAndStartNewBill(goToEntry) {
         if (state.entries.length === 0) {
           showToast('सेव करने के लिए कोई आइटम नहीं है');
           return;
         }
-        const { count, total } = computeStats();
+        const savedBillNo = state.bill.billNo || 'BILL-001';
         const hs = computeStats();
         state.history.unshift({
           party: state.bill.party || '',
           phone: state.bill.phone || '',
-          billNo: state.bill.billNo || 'BILL',
+          email: state.bill.email || '',
+          billNo: savedBillNo,
           date: state.bill.date || todayISO(),
           notes: state.bill.notes || '',
           rate: hs.rate,
@@ -3495,28 +3727,35 @@
           paid: hs.paid,
           payable: hs.payable,
           due: hs.due,
-          count,
-          total,
+          count: hs.count,
+          total: hs.total,
           entries: state.entries.map(e => ({ ...e }))
         });
-        if (state.history.length > 30) state.history.pop();
+        if (state.history.length > 50) state.history.pop();
+
+        // Start clean new bill with auto-incremented invoice number (keeps company, stamp, signature, rate & GST!)
         state.entries = [];
-        // Increment bill no nicely if ends with digits
-        const m = (state.bill.billNo || '').match(/^(.*?)(\d+)$/);
-        if (m) {
-          const nextNum = String(parseInt(m[2], 10) + 1).padStart(m[2].length, '0');
-          state.bill.billNo = m[1] + nextNum;
-        }
+        state.bill.billNo = nextBillNumber(savedBillNo);
+        state.bill.party = '';
+        state.bill.phone = '';
+        state.bill.email = '';
+        state.bill.notes = '';
+        state.bill.discount = 0;
+        state.bill.paid = 0;
         state.bill.date = todayISO();
         saveState();
         populateSettingsForm();
         renderAll();
-        showToast('बिल इतिहास में सेव हुआ — नया बिल तैयार!');
-      });
+        if (goToEntry) switchTab('entry');
+        showToast(`सेव: ${savedBillNo} ✓ | नया बिल: ${state.bill.billNo}`);
+      }
+
+      document.getElementById('saveAndNewBtn').addEventListener('click', () => saveAndStartNewBill(false));
+      document.getElementById('printNewBillBtn').addEventListener('click', () => saveAndStartNewBill(true));
 
       document.getElementById('clearAllBtn').addEventListener('click', () => {
         if (state.entries.length === 0) return;
-        askConfirm('सब साफ करें?', `क्या आप सभी ${state.entries.length} आइटम हटाना चाहते हैं?`, () => {
+        askConfirm(tr('clearAll') + '?', tr('clearConfirmMsg').replace('{n}', state.entries.length), () => {
           state.entries = [];
           saveState();
           renderAll();
@@ -3748,6 +3987,8 @@
         state.company.address = document.getElementById('compAddress').value.trim();
         state.company.gst = document.getElementById('compGst').value.trim();
         state.company.title = document.getElementById('compTitle').value.trim() || 'माप / कैलकुलेशन बिल';
+        state.company.upi = document.getElementById('compUpi').value.trim();
+        state.company.showUpiQr = document.getElementById('chkShowUpiQr').checked;
         saveState();
         renderAll();
         showToast('कंपनी का विवरण स्थायी रूप से सेव हो गया ✓');
@@ -3822,7 +4063,206 @@
         showToast('हस्ताक्षर हटाया गया');
       });
 
-      document.getElementById('uiLangSel').addEventListener('change', e => {
+      let invModalMode = 'all';
+
+      function renderSalesReport() {
+        const strip = document.getElementById('salesReportStrip');
+        if (!strip) return;
+        const today = todayISO();
+        const month = today.slice(0, 7);
+        let tCnt = 0, tAmt = 0, tDue = 0;
+        let mCnt = 0, mAmt = 0, mDue = 0;
+        let aCnt = 0, aAmt = 0, aDue = 0;
+        for (const h of state.history) {
+          const amt = Number(h.payable || h.total || 0);
+          const due = Number(h.due || 0);
+          aCnt++; aAmt += amt; aDue += due;
+          if (h.date === today) { tCnt++; tAmt += amt; tDue += due; }
+          if (String(h.date || '').startsWith(month)) { mCnt++; mAmt += amt; mDue += due; }
+        }
+        strip.innerHTML = `
+          <div class="report-box">
+            <div class="r-lbl">${tr('repToday')}</div>
+            <div class="r-val">${tCnt}</div>
+            <div class="r-sub">${fmt(tAmt)}</div>
+          </div>
+          <div class="report-box">
+            <div class="r-lbl">${tr('repMonth')}</div>
+            <div class="r-val">${mCnt}</div>
+            <div class="r-sub">${fmt(mAmt)}</div>
+          </div>
+          <div class="report-box" style="background:#fef2f2;border-color:#fecaca;">
+            <div class="r-lbl">${tr('repTotalDue')}</div>
+            <div class="r-val" style="color:#991b1b;">₹${fmt(aDue)}</div>
+            <div class="r-sub" style="color:#b91c1c;">${aCnt} ${tr('repBills')}</div>
+          </div>`;
+      }
+
+      function renderInvoicesModal(query) {
+        renderSalesReport();
+        const list = document.getElementById('invoicesModalList');
+        const q = String(query || '').trim().toLowerCase();
+
+        if (invModalMode === 'ledger') {
+          const groups = {};
+          for (const h of state.history) {
+            const key = (h.party || 'Walk-in / सामान्य').trim();
+            if (q && !key.toLowerCase().includes(q)) continue;
+            if (!groups[key]) groups[key] = { party: key, count: 0, total: 0, payable: 0, paid: 0, due: 0 };
+            groups[key].count++;
+            groups[key].total += Number(h.total || 0);
+            groups[key].payable += Number(h.payable || 0);
+            groups[key].paid += Number(h.paid || 0);
+            groups[key].due += Number(h.due || 0);
+          }
+          const arr = Object.values(groups).sort((a, b) => b.due - a.due || b.count - a.count);
+          if (arr.length === 0) {
+            list.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:24px 8px;">${tr('noHistory')}</div>`;
+            return;
+          }
+          list.innerHTML = arr.map(g => `
+            <div class="ledger-row" data-ledger-party="${escapeHtml(g.party)}">
+              <div style="min-width:0;">
+                <div class="history-title">${escapeHtml(g.party)}</div>
+                <div class="history-meta">${g.count} ${tr("repBills")} • ${tr("totalWord")}: <strong>${fmt(g.total)}</strong>${g.payable > 0 ? ` • ₹${fmt(g.payable)}` : ''}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                ${g.due > 0.01
+                  ? `<div style="font-size:12.5px;font-weight:800;color:#dc2626;">₹${fmt(g.due)}</div><div style="font-size:9.5px;color:#991b1b;">${tr("dueWord")}</div>`
+                  : `<span class="pay-badge pay-paid">${tr("paidWord")}</span>`}
+              </div>
+            </div>`).join('');
+          list.querySelectorAll('[data-ledger-party]').forEach(row => {
+            row.addEventListener('click', () => {
+              const pName = row.getAttribute('data-ledger-party');
+              invModalMode = 'all';
+              document.getElementById('invTabAllBtn').classList.add('active');
+              document.getElementById('invTabLedgerBtn').classList.remove('active');
+              const inp = document.getElementById('invoiceSearchInput');
+              inp.value = pName === 'Walk-in / सामान्य' ? '' : pName;
+              renderInvoicesModal(inp.value);
+            });
+          });
+          return;
+        }
+        const items = state.history.map((h, i) => ({ h, i })).filter(({ h }) => {
+          if (!q) return true;
+          return (h.billNo || '').toLowerCase().includes(q)
+            || (h.party || '').toLowerCase().includes(q)
+            || (h.date || '').includes(q);
+        });
+        if (items.length === 0) {
+          list.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:13px;padding:24px 8px;">${tr('noHistory')}</div>`;
+          return;
+        }
+        list.innerHTML = items.map(({ h, i }) => `
+          <div class="history-item">
+            <div style="min-width:0;">
+              <div class="history-title">${escapeHtml(h.billNo || 'BILL')} ${h.party ? '— ' + escapeHtml(h.party) : ''}</div>
+              <div class="history-meta">${formatDisplayDate(h.date)} • ${h.count} ${tr("itemsWord")} • ${tr("totalWord")}: <strong>${fmt(h.total)}</strong></div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <button type="button" class="btn btn-primary btn-sm" data-m-open="${i}">${tr('openBtn')}</button>
+              <button type="button" class="btn btn-outline btn-sm" style="color:var(--danger);" data-m-del="${i}">✕</button>
+            </div>
+          </div>`).join('');
+
+        list.querySelectorAll('[data-m-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-m-open'));
+            const item = state.history[idx];
+            if (!item) return;
+            state.entries = item.entries.map(e => ({ ...e }));
+            state.bill.party = item.party || '';
+            state.bill.phone = item.phone || '';
+            state.bill.email = item.email || '';
+            state.bill.billNo = item.billNo || '';
+            state.bill.date = item.date || todayISO();
+            state.bill.notes = item.notes || '';
+            state.bill.rate = item.rate || 0;
+            state.bill.gst = item.gst || 0;
+            state.bill.discount = item.discount || 0;
+            state.bill.paid = item.paid || 0;
+            saveState();
+            populateSettingsForm();
+            renderAll();
+            document.getElementById('invoicesModal').classList.remove('open');
+            switchTab('print');
+            showToast(`बिल खुला: ${state.bill.billNo}`);
+          });
+        });
+
+        list.querySelectorAll('[data-m-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-m-del'));
+            state.history.splice(idx, 1);
+            saveState();
+            renderHistory();
+            renderInvoicesModal(document.getElementById('invoiceSearchInput').value);
+          });
+        });
+      }
+
+      document.getElementById('navNewBillBtn').addEventListener('click', () => saveAndStartNewBill(true));
+      document.getElementById('modalNewBillBtn').addEventListener('click', () => {
+        document.getElementById('invoicesModal').classList.remove('open');
+        saveAndStartNewBill(true);
+      });
+      document.getElementById('navInvoicesBtn').addEventListener('click', () => {
+        document.getElementById('invoiceSearchInput').value = '';
+        renderInvoicesModal('');
+        document.getElementById('invoicesModal').classList.add('open');
+      });
+      document.getElementById('closeInvoicesModalBtn').addEventListener('click', () => {
+        document.getElementById('invoicesModal').classList.remove('open');
+      });
+      document.getElementById('closeInvoicesModalBtn2').addEventListener('click', () => {
+        document.getElementById('invoicesModal').classList.remove('open');
+      });
+      document.getElementById('invTabAllBtn').addEventListener('click', () => {
+        invModalMode = 'all';
+        document.getElementById('invTabAllBtn').classList.add('active');
+        document.getElementById('invTabLedgerBtn').classList.remove('active');
+        renderInvoicesModal(document.getElementById('invoiceSearchInput').value);
+      });
+      document.getElementById('invTabLedgerBtn').addEventListener('click', () => {
+        invModalMode = 'ledger';
+        document.getElementById('invTabLedgerBtn').classList.add('active');
+        document.getElementById('invTabAllBtn').classList.remove('active');
+        renderInvoicesModal(document.getElementById('invoiceSearchInput').value);
+      });
+      document.getElementById('chkShowUpiQr').addEventListener('change', e => {
+        state.company.showUpiQr = e.target.checked;
+        saveState();
+        renderA4Bill();
+      });
+      document.getElementById('compUpi').addEventListener('input', e => {
+        state.company.upi = e.target.value.trim();
+        saveState();
+        renderA4Bill();
+      });
+            document.getElementById('invoiceSearchInput').addEventListener('input', e => {
+        renderInvoicesModal(e.target.value);
+      });
+
+      ['invPrefix', 'invNextNum', 'invPad'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => {
+          state.invoiceConfig.prefix = document.getElementById('invPrefix').value;
+          state.invoiceConfig.nextNum = Math.max(1, parseInt(document.getElementById('invNextNum').value, 10) || 1);
+          state.invoiceConfig.pad = Math.max(1, parseInt(document.getElementById('invPad').value, 10) || 3);
+          saveState();
+          syncInvPreview();
+        });
+      });
+      document.getElementById('applyInvPrefBtn').addEventListener('click', () => {
+        state.bill.billNo = formatInvoiceNo(state.invoiceConfig.prefix, state.invoiceConfig.nextNum, state.invoiceConfig.pad);
+        saveState();
+        populateSettingsForm();
+        renderAll();
+        showToast(`बिल नंबर लागू: ${state.bill.billNo} ✓`);
+      });
+
+            document.getElementById('uiLangSel').addEventListener('change', e => {
         state.uiLang = e.target.value || 'hi';
         saveState();
         applyUiLang();
@@ -3840,7 +4280,9 @@
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          if (reg && reg.update) reg.update();
+        }).catch(function () {});
       });
     }
   </script>

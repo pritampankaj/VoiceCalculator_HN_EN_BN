@@ -1,4 +1,4 @@
-const CACHE_NAME = 'voice-bill-calc-v1';
+const CACHE_NAME = 'voice-bill-calc-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -23,8 +23,18 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+// Network-first so GitHub Pages updates always show immediately on mobile!
 self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
